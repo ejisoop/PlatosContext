@@ -1,0 +1,6 @@
+.venv/
+hf_cache/
+reps/
+__pycache__/
+logs/
+*.pyc

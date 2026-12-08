@@ -1,0 +1,118 @@
+{
+ "acc": {
+  "qwen25_0p5b": {
+   "zs": 0.007407407407407408,
+   "icl": 0.8018518518518518,
+   "icl_by_task": {
+    "first_letter": 0.9833333333333333,
+    "last_letter": 0.06666666666666667,
+    "uppercase": 0.95,
+    "plural": 1.0,
+    "spanish": 0.6,
+    "capital": 0.95,
+    "antonym": 0.9333333333333333,
+    "past_tense": 0.9833333333333333,
+    "french": 0.75
+   },
+   "generic_words": 216393
+  },
+  "qwen25_1p5b": {
+   "zs": 0.03518518518518519,
+   "icl": 0.85,
+   "icl_by_task": {
+    "first_letter": 0.9166666666666666,
+    "last_letter": 0.11666666666666667,
+    "uppercase": 1.0,
+    "plural": 1.0,
+    "spanish": 0.9166666666666666,
+    "capital": 0.9,
+    "antonym": 0.95,
+    "past_tense": 0.9833333333333333,
+    "french": 0.8666666666666667
+   },
+   "generic_words": 216393
+  },
+  "qwen3_0p6b": {
+   "zs": 0.016666666666666666,
+   "icl": 0.8166666666666667,
+   "icl_by_task": {
+    "first_letter": 0.95,
+    "last_letter": 0.13333333333333333,
+    "uppercase": 0.9333333333333333,
+    "plural": 1.0,
+    "spanish": 0.7,
+    "capital": 0.9333333333333333,
+    "antonym": 0.95,
+    "past_tense": 1.0,
+    "french": 0.75
+   },
+   "generic_words": 216393
+  },
+  "qwen3_1p7b": {
+   "zs": 0.011111111111111112,
+   "icl": 0.8537037037037037,
+   "icl_by_task": {
+    "first_letter": 0.8666666666666667,
+    "last_letter": 0.23333333333333334,
+    "uppercase": 0.9666666666666667,
+    "plural": 1.0,
+    "spanish": 0.8833333333333333,
+    "capital": 0.9166666666666666,
+    "antonym": 0.9666666666666667,
+    "past_tense": 0.9666666666666667,
+    "french": 0.8833333333333333
+   },
+   "generic_words": 216393
+  },
+  "lfm2_1p2b": {
+   "zs": 0.025925925925925925,
+   "icl": 0.8185185185185185,
+   "icl_by_task": {
+    "first_letter": 0.85,
+    "last_letter": 0.05,
+    "uppercase": 0.9833333333333333,
+    "plural": 0.9833333333333333,
+    "spanish": 0.8,
+    "capital": 0.9333333333333333,
+    "antonym": 0.95,
+    "past_tense": 0.9,
+    "french": 0.9166666666666666
+   },
+   "generic_words": 216393
+  }
+ },
+ "depths": [
+  0.8
+ ],
+ "k": 4,
+ "dim": 128,
+ "folds": 5,
+ "tasks": [
+  "first_letter",
+  "last_letter",
+  "uppercase",
+  "plural",
+  "spanish",
+  "capital",
+  "antonym",
+  "past_tense",
+  "french"
+ ],
+ "n_items": 540,
+ "models": {
+  "qwen25_0p5b": "Qwen/Qwen2.5-0.5B",
+  "qwen25_1p5b": "Qwen/Qwen2.5-1.5B",
+  "qwen3_0p6b": "Qwen/Qwen3-0.6B-Base",
+  "qwen3_1p7b": "Qwen/Qwen3-1.7B-Base",
+  "lfm2_1p2b": "LiquidAI/LFM2-1.2B"
+ },
+ "methods": [
+  "icl",
+  "generic"
+ ],
+ "gen_sizes": [
+  800,
+  2400,
+  8000
+ ]
+}

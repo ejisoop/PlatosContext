@@ -1,0 +1,78 @@
+{
+ "acc": {
+  "qwen25_7b": {
+   "zs": 0.07407407407407407,
+   "icl": 0.9074074074074074,
+   "icl_by_task": {
+    "first_letter": 0.9333333333333333,
+    "last_letter": 0.38333333333333336,
+    "uppercase": 1.0,
+    "plural": 1.0,
+    "spanish": 0.95,
+    "capital": 0.95,
+    "antonym": 0.9833333333333333,
+    "past_tense": 1.0,
+    "french": 0.9666666666666667
+   },
+   "generic_words": 21745
+  },
+  "olmo2_7b": {
+   "zs": 0.005555555555555556,
+   "icl": 0.8796296296296297,
+   "icl_by_task": {
+    "first_letter": 0.9166666666666666,
+    "last_letter": 0.16666666666666666,
+    "uppercase": 0.9833333333333333,
+    "plural": 1.0,
+    "spanish": 0.95,
+    "capital": 0.9666666666666667,
+    "antonym": 0.9833333333333333,
+    "past_tense": 1.0,
+    "french": 0.95
+   },
+   "generic_words": 21745
+  }
+ },
+ "depths": [
+  0.5,
+  0.6,
+  0.7,
+  0.8,
+  0.9
+ ],
+ "k": 4,
+ "dim": 128,
+ "folds": 5,
+ "tasks": [
+  "first_letter",
+  "last_letter",
+  "uppercase",
+  "plural",
+  "spanish",
+  "capital",
+  "antonym",
+  "past_tense",
+  "french"
+ ],
+ "n_items": 540,
+ "models": {
+  "qwen25_7b": "Qwen/Qwen2.5-7B",
+  "olmo2_7b": "allenai/OLMo-2-1124-7B"
+ },
+ "methods": [
+  "zs",
+  "icl",
+  "shuf",
+  "rand",
+  "generic",
+  "icl_loto",
+  "shuf_loto",
+  "copy_out",
+  "copy_in",
+  "copy_out_loto",
+  "copy_in_loto"
+ ],
+ "gen_sizes": [
+  800
+ ]
+}
