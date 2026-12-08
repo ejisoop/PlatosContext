@@ -50,7 +50,7 @@ ap.add_argument("--methods", default="", help="comma list of map methods; 'gener
                 "default = the main run's set; ALL_EXT = main set + copy maps")
 ap.add_argument("--gen_sizes", default="", help="comma list of nested snippet counts for generic maps (default 800)")
 ap.add_argument("--tag", default="", help="output suffix: results/exp_transfer_{tag}.parquet")
-args = ap.parse_args()
+args = ap.parse_args() if __name__ == "__main__" else ap.parse_args([])  # importable with defaults
 torch.set_num_threads(int(os.environ.get("THREADS", "2")))
 DEV = args.dev
 

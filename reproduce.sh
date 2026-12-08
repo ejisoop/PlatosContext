@@ -3,11 +3,11 @@
 # (delete the output to re-run a step).
 #
 #   ./reproduce.sh            # all steps, on GPU $CUDA_VISIBLE_DEVICES (default 0)
-#   ./reproduce.sh transfer   # only one stage: align | transfer | followups | figures
+#   ./reproduce.sh transfer   # only one stage: align | transfer | followups | learned | figures
 #
 # Needs one >=40 GB GPU (the 7B step loads one 7B model at a time; everything else fits in 16 GB).
 # Approximate wall-clock on one L40S: align 1.5 h (the two Mamba hybrids dominate), transfer 25 min,
-# followups 1 h, figures 2 min.
+# followups 1 h, learned 1.1 h, figures 2 min.
 # On a shared server, set LAB=1 to launch each GPU step through ./gpu_run.sh (waits for an exclusive GPU,
 # respects a per-user GPU cap and memory headroom, caps memory with systemd-run).
 set -euo pipefail
@@ -52,7 +52,14 @@ if want followups; then
     --models qwen25_7b,olmo2_7b --methods ALL_EXT
 fi
 
+if want learned; then  # learned maps (ridge / MLP / end-to-end) vs PCA + Procrustes
+  [ -f results/exp_learned_a.parquet ] || gpu learned_a 40G $PY exp_learned.py \
+    --recipients qwen25_0p5b,qwen25_1p5b,qwen3_0p6b --tag a
+  [ -f results/exp_learned_b.parquet ] || gpu learned_b 40G $PY exp_learned.py --recipients qwen3_1p7b,lfm2_1p2b --tag b
+  [ -f results/exp_learned_7b.parquet ] || gpu learned_7b 64G $PY exp_learned.py --models qwen25_7b,olmo2_7b --tag 7b
+fi
+
 if want figures; then
-  $PY make_figures.py && $PY make_figures_ext.py
+  $PY make_figures.py && $PY make_figures_ext.py && $PY make_figures_learned.py
 fi
 echo "done"
