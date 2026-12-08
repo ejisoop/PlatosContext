@@ -25,6 +25,7 @@ Results:
   - The same copy map over the **input words** recovers nothing (0.04, about the same as a zero-shot map). The gap is positive in 20/20 pairs.
   - Ten times more generic text (216k words) adds only 1–2 points.
   - The ordering repeats on a 7B cross-family pair (Qwen2.5-7B ↔ OLMo-2-7B). There, transfer is strongly asymmetric, and correct demonstrations matter more than at 1B.
+  - Replacing the rotation with a **learned map** (ridge, MLP, or a map trained through the recipient with answer labels) helps only modestly: +0.03 at 1B and +0.09 at 7B without labels, up to +0.14 with labels. No learner rescues the wrong fitting data (zero-shot stays at about 0.02).
 - We read this as evidence that **cross-model alignment is local, not global.** A linear map carries a task only if it was fit on states that cover that task's *output* distribution. Correct input→output pairings add a further, consistent share.
 
 ## 1. Motivation and research question
@@ -225,6 +226,59 @@ The experiment was repeated with **Qwen2.5-7B** and **OLMo-2-7B** (different lab
   - The larger models' in-context states seem to carry more task-specific structure than output coverage alone.
   - This is a single pair, so treat it as a direction for follow-up rather than a result.
 
+### Follow-up 4: learned maps vs PCA + Procrustes
+
+Is the Plato's-Key-style map (PCA-128 + orthogonal rotation + scale) the bottleneck? We kept the data, folds, depths (0.7, 0.8, 0.9) and evaluation fixed, and replaced only the learner (`exp_learned.py`):
+
+| learner | what it is | answer labels? |
+|---|---|---|
+| procrustes | baseline: PCA-128 (512 for generic) + orthogonal rotation + global scale | no |
+| pca_affine | unconstrained affine map between the same PCA-128 spaces (ridge) | no |
+| ridge | full-dimensional affine ridge regression A→B, alpha by inner 5-fold CV on held-out MSE | no |
+| mlp | PCA-256 → 1024 GELU → d_B with a linear skip, AdamW, early stopping | no |
+| e2e | affine map trained *through the recipient* with cross-entropy on the answer token (init = ridge, depth 0.8 only) | yes (train folds) |
+
+- For a non-linear map f, the task vector is mapped as mean f(4-shot A) − mean f(zero-shot A).
+- **Control for e2e:** feed the trained map the donor's *zero-shot* state, which carries no task information. Success there would mean the map learned the task itself.
+
+![fig9](figures/fig9_learned_maps.png)
+
+| depth 0.8, 20 pairs (tv / repl) | procrustes | pca_affine | ridge | mlp | e2e |
+|---|---|---|---|---|---|
+| zero-shot | 0.018 / 0.005 | 0.017 / 0.004 | 0.018 / 0.006 | 0.020 / 0.007 | – |
+| generic text | 0.232 / 0.266 | 0.098 / 0.060 | **0.285 / 0.363** | 0.188 / 0.164 | – |
+| copy, answer words | 0.294 / 0.458 | 0.330 / 0.464 | **0.336 / 0.512** | – | – |
+| 4-shot, shuffled | 0.339 / 0.304 | 0.357 / 0.292 | 0.358 / 0.330 | – | – |
+| 4-shot, correct | 0.452 / 0.567 | 0.484 / 0.527 | 0.478 / 0.596 | 0.453 / 0.576 | **0.528 / 0.606** |
+| *own* | *0.554 / 0.798* | | | | |
+
+**7B pair at depth 0.8** (mean of both directions):
+
+| | procrustes | ridge | e2e | own |
+|---|---|---|---|---|
+| 4-shot, correct (tv / repl) | 0.408 / 0.369 | 0.496 / 0.449 | 0.550 / 0.489 | 0.671 / 0.842 |
+| generic text | 0.138 / 0.149 | 0.226 / 0.282 | – | |
+| zero-shot | 0.046 / 0.015 | 0.036 / 0.011 | – | |
+
+![fig10](figures/fig10_learned_vs_depth.png)
+
+1. **The fitting data matters far more than the learner.**
+   - Across fitting data, transfer ranges from 0.02 to 0.48. Across label-free learners on the same data, it moves by about ±0.05 at 1B.
+   - Every learner stays at the random level on zero-shot data. Ridge vs Procrustes there: +0.000, 9/20 pairs, p = 0.96.
+   - The ordering correct > shuffled ≈ answer-copy > generic ≫ zero-shot holds under every learner.
+2. **Full-dimensional ridge is the best label-free learner, by a small margin.**
+   - On in-distribution data it beats Procrustes by +0.025 tv (12/20 pairs, p = 0.03) at 1B and by +0.088 tv at 7B (123 vs 28 discordant items, p = 2e-15).
+   - On generic text it gains +0.05 / +0.10 (18/20 pairs).
+   - Its gain is also larger at depth 0.9: 0.314 vs 0.254 tv on icl data.
+3. **The PCA bottleneck, not the rotation, is what hurts on generic text.** pca_affine (−0.13 / −0.21) and the MLP (−0.04 / −0.10) both go through a PCA projection and lose, in 0–1/20 pairs, while full-dimensional ridge gains. The task-relevant directions are low-variance in generic text, consistent with the output-coverage account.
+4. **An MLP adds nothing over a linear map** (+0.000 tv, +0.009 repl on icl data, n.s.). The cross-model relation is essentially linear at this data scale.
+5. **A map trained through the recipient is best.**
+   - It reaches 0.528 tv at 1B (95% of the recipient's own task vector; +0.075 over Procrustes, 17/20 pairs, p = 0.008) and 0.550 at 7B (82%; +0.142, p = 1e-27).
+   - Its zero-shot-input control is 0.053 at 1B and 0.05–0.08 at 7B, so it is a better *translation* of the donor's in-context state, not a task-solving map.
+   - It does not remove the 7B asymmetry: OLMo → Qwen reaches 89% of the recipient's own, Qwen → OLMo 68%.
+
+So the Plato's-Key-style rotation is a reasonable but slightly lossy map, and its loss grows with model size. The main result does not depend on it: whether a map transfers in-context task information is set by what its fitting data covers, under every learner tried.
+
 ## 5. Discussion
 
 **Interpretation: alignment is local in output space.** A linear map between two models carries a task only if its fitting data covered the region of state space that the task's outputs occupy:
@@ -232,6 +286,7 @@ The experiment was repeated with **Qwen2.5-7B** and **OLMo-2-7B** (different lab
 - **Generic English text** covers tasks whose answers are ordinary English words (capitals, plurals, past tense). It doesn't cover uppercase strings, single letters, or Spanish and French words.
 - **Other tasks' prompts** cover a task only when a sibling task shares its output type (first and last letter).
 - **Shuffled-answer prompts of the same task** contain exactly the right answer vocabulary, and recover most of the transfer.
+- **A more flexible learner doesn't change this** (Follow-up 4). Ridge, MLP and end-to-end maps all fail on zero-shot data and keep the same ordering of fitting data.
 
 - **Task-free copy prompts over the answer words** cover it too, and recover 65–81% of the transfer. The same prompts over the input words recover nothing (Follow-up 1).
 
@@ -242,7 +297,7 @@ This account was formed after the main experiment. Follow-up 1 then tested it wi
 **Limitations:**
 - **Mostly small models:** the main study uses 0.5–1.7B models with two architecture families. The 7B check is a single cross-family pair, which was strongly asymmetric.
 - **Toy tasks:** short, single-token-answer tasks with first-token accuracy as the metric.
-- **One map family:** Procrustes in PCA-128 space with k=4.
+- **Map families:** the main results use Procrustes in PCA-128 space with k=4. Follow-up 4 adds ridge, MLP and end-to-end maps with untuned hyperparameters: the inner CV picked ridge alpha = 1, the second-largest value in a 5-point grid, in every icl fit.
 - **Pseudoreplication:** the 20 pairs share models, so the pair-level tests are not fully independent. The effects are large, but the p-values should be read as descriptive.
 - **Generic baseline:** we scaled it to 216k words. Larger PCA dimensions (above 512) were not tried, and dimension mattered more than data.
 - **Imperfect shuffled control:** models still partly perform the task under shuffled demos, so it is not entirely task-free.
@@ -264,6 +319,7 @@ Setup and the full pipeline are in [README.md](README.md). `./reproduce.sh` reru
 | alignment vs k, answer controls (RQ1, RQ2) | `analyze.py`, `q2_controls.py` | CPU, minutes |
 | transfer experiment (RQ3) | `exp_transfer.py` (tasks: `tasks9.py`) | ~25 min |
 | follow-ups 1–3 | `exp_transfer.py --tag vocab / genscale / 7b` | ~1 h |
+| follow-up 4 (learned maps) | `exp_learned.py --tag a / b / 7b`, then `make_figures_learned.py` | ~1.1 h |
 | figures and statistics | `make_figures.py`, `make_figures_ext.py` | CPU, ~2 min |
 
 Pilot versions of the transfer experiment (`q4_transfer.py`, `q4b_controls.py`) are kept for the record; their conclusions are superseded by `exp_transfer.py`.
