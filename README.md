@@ -6,7 +6,7 @@ information** from one model to another, and what does the rotation have to be f
 - **Write-up:** [REPORT.md](REPORT.md) (figures in `figures/`, tables in `results/summary_tables*.md`)
 - **Lab notebook:** [NOTEBOOK.md](NOTEBOOK.md) (chronological, includes superseded pilots)
 
-Everything is inference only (no training). One GPU with 40 GB or more reproduces the whole project in about
+One GPU with 40 GB or more reproduces the whole project in about
 4 hours. Without the 7B follow-ups, a 16 GB GPU is enough.
 
 ## 1. Setup
