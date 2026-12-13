@@ -4,3 +4,8 @@ reps/
 __pycache__/
 logs/
 *.pyc
+_archive/
+paper/
+checkpoints/
+release/
+results/*_smoke*

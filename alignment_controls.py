@@ -1,4 +1,4 @@
-"""Q2: is the ICL alignment gain more than 'both models encode the same answer'?
+"""Alignment controls: is the in-context alignment gain more than 'both models encode the same answer'?
 
 (a) Depth profile: mutual-kNN excess (over the analytic chance k/(N-1)) at matched
     relative depth, true vs shuffled demos. If the gain only appears where the
@@ -8,7 +8,7 @@
     shuffled demos cannot be explained by encoding the answer.
     The same labels (true first letters) are used for every condition, including k=0.
 
-usage: python q2_controls.py   (CPU; reads reps/*.npy)
+usage: python alignment_controls.py   (CPU; reads reps/*.npy)
 """
 import glob, itertools, json, os
 
@@ -64,8 +64,8 @@ def main():
                 null = np.mean([max(mknn(kA[a], permuted_knn(kB[b], p)) for a in LA for b in LB) for p in perms])
                 res.append(dict(A=na, B=nb, cond=cond, k=k, mode=mode, mknn=best, null=null, ex=best - null))
         print("done", na, nb, flush=True)
-    pd.DataFrame(prof).to_csv("results/q2_depth_profile.csv", index=False)
-    pd.DataFrame(res).to_csv("results/q2_first_letter_resid.csv", index=False)
+    pd.DataFrame(prof).to_csv("results/alignment_depth_profile.csv", index=False)
+    pd.DataFrame(res).to_csv("results/alignment_first_letter_resid.csv", index=False)
 
 
 if __name__ == "__main__":
